@@ -5,7 +5,10 @@ All notable changes to Kinship will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [3.0.0-beta.1] - 2026-12-07
+
+Pre-release for evaluation only. Production database, distributed-cache, concurrency,
+and independent security qualification remain open; see [release assessment](docs/operations-and-migrations.md).
 
 ### Added
 
