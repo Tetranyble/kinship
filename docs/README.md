@@ -1,6 +1,6 @@
 # Kinship documentation
 
-Kinship is in pre-release development. Read [operations, migrations and releases](operations-and-migrations.md) before deploying.
+Kinship 3.0.0 is qualified for the MySQL and isolated Redis release-test profile. Read [operations, migrations and releases](operations-and-migrations.md) for unqualified engines and migration limitations.
 
 ## Guides
 

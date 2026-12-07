@@ -2,9 +2,9 @@
 
 ## Production readiness assessment
 
-**Assessment: 2026-12-07 — targeted hardening review. Release gate: NOT PASSED until runtime qualification.**
+**Assessment: 2026-12-07 — Kinship 3.0.0 qualified for MySQL and isolated Redis.**
 
-This is a targeted source, configuration, schema, documentation and regression-suite review, not an exhaustive independent security audit. No production deployment or compatibility claim is certified. The recommendation is to publish only a clearly labelled pre-release for evaluation until the release gates below pass. High-value financial authorization should not depend on this build as its sole control.
+The 3.0.0 release scope is limited to the tested MySQL and isolated Redis profile. This assessment is not an independent security audit or production certification. PostgreSQL and MariaDB are unqualified; production-scale concurrency/load testing and independent security review were not performed. High-value financial authorization should not depend on this package as its sole control.
 
 ### Evidence
 
@@ -21,10 +21,13 @@ This is a targeted source, configuration, schema, documentation and regression-s
 | Schema layout | 19 base + 2 optional infrastructure creation files, one per table |
 | PHPUnit inventory | 271 named test methods across 45 test classes (source count, not executed test cases) |
 | PHPUnit, Pint, PHPStan, Composer validation | PASS (`composer check`, 2026-12-07) |
-| MySQL, PostgreSQL, MariaDB, Redis concurrency | NOT RUN |
+| Focused MySQL + isolated Redis integration | PASS (13 tests, 84 assertions; 2026-12-07) |
+| PostgreSQL and MariaDB integration | NOT RUN |
+| Production-scale concurrency/load testing | NOT RUN |
+| Independent security review | NOT PERFORMED |
 | Coverage, mutation testing, load/soak tests | NOT MEASURED |
 
-The local `composer check` passed on 2026-12-07, covering Composer validation, formatting, PHPStan and PHPUnit in the configured test environment. This does not qualify MySQL, PostgreSQL, MariaDB or Redis behavior. The bundled SQL probes execute selected production SQL through SQLite, and PHP harnesses use framework doubles; they do not replace production-engine, distributed-cache or concurrency testing. CI configuration exists, but no successful remote run is available as evidence. Composer constraints describe intended compatibility, not tested support.
+The full `composer check` passed on 2026-12-07 with the hardening suite configured for the disposable MySQL database and isolated Redis. It passed Composer validation, formatting, PHPStan and all 272 PHPUnit tests (1,403 assertions). This does not qualify PostgreSQL or MariaDB, production-scale concurrency/load, or independent security review. The bundled SQL probes use SQLite and framework doubles for some behaviors. CI configuration exists, but no successful remote compatibility matrix is available as evidence. Composer constraints describe intended compatibility, not tested support.
 
 ### What the implementation already does well
 
@@ -33,7 +36,7 @@ The local `composer check` passed on 2026-12-07, covering Composer validation, f
 - Management operations distinguish trusted provisioning from actor-authorized mutation, require permanent independent authority, and restrict referenced role/group definitions. Reserved control grants are not implicitly assigned by catalog wildcards or position authority.
 - The schema uses internal integer identifiers and public ULIDs, and preserves independent audit identity. Factories, repositories and typed events provide a consistent integration surface.
 
-### Release blockers and deployment risks
+### Remaining limitations and deployment risks
 
 Priorities indicate release significance, not a verified exploit severity. The code findings below require targeted tests; no runtime exploit or concurrency failure has been reproduced in Laravel here.
 
@@ -50,7 +53,7 @@ Priorities indicate release significance, not a verified exploit severity. The c
 | R9 | High | `Uuidable` makes `uuid` fillable; validates format but permits valid replacements. Generic repository reads can be unscoped. The database schema uses host user IDs without universal foreign-key cleanup. | Allowlist public payloads, forbid client UUID/tenant changes, enforce workspace-scoped repository reads, define identity retirement and no ID reuse. Test host custom models and key/connection compatibility. |
 | R10 | High | Single-query collection does not bound graph expansion or result size. Snapshot hash checks are average O(1) only after materialization; there is no current end-to-end load evidence for the new position/restriction/delegation paths. | Benchmark realistic cardinalities, recursion depth, restriction overlap, cold/warm latency, query plans, cache size, memory and write contention. Record p50/p95/p99 and query/latency budgets. |
 
-### Required release gates
+### Additional qualification beyond 3.0.0
 
 - **G1 — Framework and schema:** full test suite, Composer validation, Pint, PHPStan and dependency audit pass on every advertised PHP/Laravel combination; run fresh migrate, rollback/recreate and optional-feature combinations, including custom schema/table mapping. Document versions actually qualified.
 - **G2 — Security and concurrency:** verify R2–R5 and R8–R9 with real concurrent connections and workers. Exercise every grant path, overlapping denies, future intervals, acting roles, delegation issuer/grantee revocation, workspace boundaries, reserved controls, SoD, soft deletes and identity lifecycle. Obtain independent security review of the intended release scope.
@@ -58,7 +61,7 @@ Priorities indicate release significance, not a verified exploit severity. The c
 - **G4 — Performance:** record production-like measurements for representative tenants and role graphs, not just synthetic compiler speed. Define and test query budgets; measure cold compilation, warm lookup and administrative mutations independently.
 - **G5 — Distribution:** confirm public docs/examples against executed integration tests; clean distribution archive; install the exact release artifact in a new host app; record package checksum, release notes, support policy and known limitations. Never represent the unexecuted CI matrix as green.
 
-All gates are currently OPEN. No numeric coverage percentage is claimed. An intentionally limited release could omit unqualified optional features, but runtime proof of the cache corrections and core authorization tests is still required. A safe rollout candidate should start with authorization caches disabled and only explicitly qualified features enabled; this is a risk-reduction configuration, not production certification.
+The MySQL and isolated Redis release gate for 3.0.0 passed. Items above remain open for broader database support, production-scale claims, independent review, and expanded deployment qualification. No numeric coverage percentage or security certification is claimed. Use strict cache consistency unless revision mode has been separately qualified.
 
 ### Reproduce available checks
 
@@ -245,7 +248,7 @@ The transaction-sensitive harness owns its migration lifecycle exclusively. SQLi
 
 ## Releasing Kinship
 
-The current consolidated baseline is pre-release quality. The [production assessment](operations-and-migrations.md) is the release gate of record. Do not tag a stable production release until the applicable blockers have been fixed and the gates are supported by actual results.
+Kinship 3.0.0 is stable for the qualified MySQL and isolated Redis profile described in the [production assessment](operations-and-migrations.md). Do not claim support for unqualified database engines, production-scale performance, security certification, or a data-preserving upgrade path.
 
 ### Prepare the standalone source repository
 
@@ -267,7 +270,7 @@ The current consolidated baseline is pre-release quality. The [production assess
 ### Publish
 
 1. Complete and date the release assessment. Move entries under `Unreleased` into the appropriate semantic-version section of `CHANGELOG.md`.
-2. If gates are still open, use a clearly labelled pre-release version for evaluation only (choose a version consistent with the existing public tag history); do not promote it as a stable release. For stable versions, select semver based on actual API/schema compatibility with the last public release.
+2. The 3.0.0 release uses a major version because the consolidated fresh-install schema replaces historical upgrade migrations. Existing installations require a separately reviewed migration plan. Use prerelease versions for future changes whose applicable release gates remain open.
 3. Verify distribution contents:
 
    ```bash

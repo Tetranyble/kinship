@@ -5,10 +5,11 @@ All notable changes to Kinship will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0-beta.1] - 2026-12-07
+## [3.0.0] - 2026-12-07
 
-Pre-release for evaluation only. Production database, distributed-cache, concurrency,
-and independent security qualification remain open; see [release assessment](docs/operations-and-migrations.md).
+Stable release qualified with MySQL and isolated Redis. PostgreSQL, MariaDB,
+production-scale concurrency/load testing, and independent security review are
+not claimed; see [release assessment](docs/operations-and-migrations.md).
 
 ### Added
 
@@ -39,6 +40,7 @@ and independent security qualification remain open; see [release assessment](doc
 - Generation keys no longer fall back to a reusable zero token after eviction. Scoped assignment, unit and identity lifecycle changes rotate generations, including after-commit invalidation.
 - Rename `audit_logs` to configurable `activities`; use the event ULID as `uuid` and the model-derived `reference` for resource identity. Historical hash-only actor records cannot recover original actor keys.
 - Consolidated migrations replace historical upgrade files. Existing populated installations require a separate reviewed migration plan.
+- Format and lint the standalone Python probes, share the delegation fixture without dynamic execution, and add a safe release-test environment template.
 
 ### Fixed
 

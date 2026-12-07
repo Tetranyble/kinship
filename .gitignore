@@ -6,3 +6,7 @@
 /.phpunit.result.cache
 /.phpstan.cache/
 /docs/docs/
+__pycache__/
+/.env
+/.env.*
+!/.env.example
