@@ -22,7 +22,7 @@ namespace Illuminate\Database {
                 throw new \LogicException('unexpected table');
             }
 
-return $this;
+            return $this;
         }
 
         public function insert($attributes)
@@ -93,7 +93,7 @@ namespace Illuminate\Support { class Str
 namespace Tetranyble\Kinship\Support {
     use Illuminate\Database\Eloquent\Model;
 
-     class KinshipModels
+    class KinshipModels
     {
         public static function role()
         {
@@ -104,7 +104,7 @@ namespace Tetranyble\Kinship\Support {
 namespace Tetranyble\Kinship\Models {
     use Illuminate\Database\Eloquent\Model;
 
-     class Activity extends Model
+    class Activity extends Model
     {
         public function getTable()
         {
@@ -147,7 +147,7 @@ namespace {
             throw new LogicException($class);
         }
 
-return $GLOBALS['dispatcher'];
+        return $GLOBALS['dispatcher'];
     }
     function now()
     {

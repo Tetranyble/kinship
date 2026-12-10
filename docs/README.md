@@ -1,6 +1,6 @@
 # Kinship documentation
 
-Kinship 3.0.0 is qualified for the MySQL and isolated Redis release-test profile. Read [operations, migrations and releases](operations-and-migrations.md) for unqualified engines and migration limitations.
+Kinship 3.1.0-beta.1 adds unit leadership to the 3.0.0 baseline. It requires new runtime verification before a stable release. The 3.0.0 baseline documents qualification for the MySQL and isolated Redis release-test profile. Read [operations, migrations and releases](operations-and-migrations.md) for unqualified engines and migration limitations.
 
 ## Guides
 
@@ -8,6 +8,7 @@ Kinship 3.0.0 is qualified for the MySQL and isolated Redis release-test profile
 - [Configuration and workspaces](configuration-and-workspaces.md)
 - [Authorization and caching](authorization-and-caching.md)
 - [Organization, positions and scoped authority](organization.md)
+- [Substantive and acting unit leadership](unit-leadership.md)
 - [Administration and delegation](administration-and-delegation.md)
 - [Resource authorization and impersonation](resource-security.md)
 - [Models, data and audit](models-data-and-audit.md)

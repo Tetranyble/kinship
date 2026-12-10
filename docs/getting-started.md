@@ -232,3 +232,7 @@ For a business resource using `HasAuditTimeline`, call `recordActivity()` and re
 Follow [production readiness](operations-and-migrations.md) and [releasing](operations-and-migrations.md). In particular, keep strict consistency mode until revision/other cache qualification passes, verify the actual database engine and deploy only a tested schema. Optional features have dependencies; disabling a security feature is not a safe substitute for a migration or policy fix.
 
 For managed organization CRUD, authorized audit retrieval, durable delivery and the optional transactionally versioned cache, see [Production hardening](operations-and-migrations.md).
+
+## Designating a unit head
+
+Use `ManagementService::setHeadPosition()` and create the head’s membership through the existing managed appointment API. For acting appointments, succession and permission checks see [unit leadership](unit-leadership.md).

@@ -23,7 +23,6 @@ class Permission extends Model
     use HasFactory;
 
     use SoftDeletes;
-
     use Uuidable;
 
     protected static function newFactory(): PermissionFactory

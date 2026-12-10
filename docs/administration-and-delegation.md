@@ -19,7 +19,7 @@ Management is an optional vocabulary for protecting host-owned administrative en
 ],
 ```
 
-Run `php artisan kinship:seed --global` for single-workspace mode or `php artisan kinship:seed --workspace=...` for workspace mode. The management catalog is included even with a custom PermissionCatalog source. All 75 action names are seeded when management is enabled; individual features still require their own configuration. The existing `delegations.permission` and `administration.permission` controls remain separate and continue to be seeded when their features are enabled.
+Run `php artisan kinship:seed --global` for single-workspace mode or `php artisan kinship:seed --workspace=...` for workspace mode. The management catalog is included even with a custom PermissionCatalog source. All 78 action names are seeded when management is enabled; individual features still require their own configuration. The existing `delegations.permission` and `administration.permission` controls remain separate and continue to be seeded when their features are enabled.
 
 `ManagementPermissions::names()` returns an action-to-permission map. `ManagementPermissions::name('roles.create')` resolves a configured name. Prefix changes and exact overrides do not migrate existing permission grants; treat names as stable once deployed. All names must be unique, including the two existing controls. Disabling management does not remove old database rows or grants.
 
@@ -422,3 +422,5 @@ composer check
 ```
 
 The standalone Python harness executes SQL emitted by the actual PHP query class using minimal builder stubs, not Laravel. It uses a synthetic SQLite schema. The PHPUnit suite covers API issuance, revocation, query budgets, expiry, no re-delegation and the policy veto. Production MySQL/PostgreSQL/MariaDB, Laravel runtime integration, query latency and distributed cache concurrency require further verification. Full scoped administration of roles and generic separation-of-duties policy evaluation are outside the delegation feature.
+
+The three new unit leadership management actions and usage are documented in [unit leadership](unit-leadership.md).

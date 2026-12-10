@@ -14,7 +14,7 @@ final class ManagementPermissions
         'groups' => ['index', 'view', 'create', 'update', 'delete', 'restore', 'force_delete', 'add_member', 'remove_member', 'assign_role', 'revoke_role', 'grant_permission', 'revoke_permission'],
         'users' => ['view_access', 'assign_role', 'revoke_role', 'grant_permission', 'revoke_permission'],
         'unit_types' => ['index', 'view', 'create', 'update', 'delete'],
-        'units' => ['index', 'view', 'create', 'update', 'delete', 'move'],
+        'units' => ['index', 'view', 'create', 'update', 'delete', 'move', 'set_head_position', 'appoint_acting_head', 'clear_acting_head'],
         'positions' => ['index', 'view', 'create', 'update', 'delete', 'assign_role', 'revoke_role'],
         'permission_restrictions' => ['index', 'view', 'create', 'lift'],
         'memberships' => ['index', 'view', 'create', 'update', 'delete'],

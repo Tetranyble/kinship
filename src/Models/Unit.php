@@ -2,17 +2,21 @@
 
 namespace Tetranyble\Kinship\Models;
 
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Tetranyble\Kinship\Cache\PermissionCacheInvalidator;
 use Tetranyble\Kinship\Database\Factories\UnitFactory;
+use Tetranyble\Kinship\Leadership\UnitLeadership;
 use Tetranyble\Kinship\Positions\PositionAuthority;
 use Tetranyble\Kinship\Repositories\Eloquents\UnitRepository;
 
 /**
  * @property string $slug
+ * @property-read Position|null $headPosition
  */
 class Unit extends StructureModel
 {
@@ -79,6 +83,61 @@ class Unit extends StructureModel
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class, 'unit_id');
+    }
+
+    public function setHeadPosition(?Position $position): void
+    {
+        app(UnitLeadership::class)->setHeadPosition($this, $position);
+    }
+
+    public function headPosition(): ?Position
+    {
+        return app(UnitLeadership::class)->headPosition($this);
+    }
+
+    public function getHeadPositionAttribute(): ?Position
+    {
+        return $this->headPosition();
+    }
+
+    public function headMembership(): ?Membership
+    {
+        return app(UnitLeadership::class)->headMembership($this);
+    }
+
+    public function head(): ?Model
+    {
+        return app(UnitLeadership::class)->user($this->headMembership());
+    }
+
+    public function hasHead(): bool
+    {
+        return $this->head() !== null;
+    }
+
+    public function appointActingHead(Model $user, DateTimeInterface $startsAt, DateTimeInterface $expiresAt): void
+    {
+        app(UnitLeadership::class)->appointActingHead($this, $user, $startsAt, $expiresAt);
+    }
+
+    public function clearActingHead(): void
+    {
+        app(UnitLeadership::class)->clearActingHead($this);
+    }
+
+    public function actingHeadMembership(): ?Membership
+    {
+        return app(UnitLeadership::class)->actingHeadMembership($this);
+    }
+
+    public function actingHead(): ?Model
+    {
+        return app(UnitLeadership::class)->user($this->actingHeadMembership());
+    }
+
+    public function effectiveHead(): ?Model
+    {
+        return $this->actingHead() ?? $this->head();
     }
 
     /** @return Collection<int, Unit> */

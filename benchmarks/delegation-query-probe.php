@@ -259,7 +259,7 @@ namespace {
             return 'airvend';
         }
 
-return $key === 'kinship.delegations.enabled' ? true : ($key === 'kinship.delegations.permission' ? ($GLOBALS['argv'][4] ?? $default) : $default);
+        return $key === 'kinship.delegations.enabled' ? true : ($key === 'kinship.delegations.permission' ? ($GLOBALS['argv'][4] ?? $default) : $default);
     }
     function class_uses_recursive($class)
     {

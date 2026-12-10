@@ -16,6 +16,7 @@ use Tetranyble\Kinship\Contracts\AuthorizationContextResolver;
 use Tetranyble\Kinship\Database\Factories\MembershipFactory;
 use Tetranyble\Kinship\Events\DispatchAfterCommit;
 use Tetranyble\Kinship\Events\MembershipAuthorityChanged;
+use Tetranyble\Kinship\Leadership\UnitLeadership;
 use Tetranyble\Kinship\Positions\PositionAuthority;
 use Tetranyble\Kinship\Repositories\Eloquents\PositionRepository;
 use Tetranyble\Kinship\Support\KinshipModels;
@@ -187,12 +188,27 @@ class Membership extends StructureModel
      */
     public function save(array $options = [])
     {
-        if (! PositionAuthority::enabled()) {
-            return parent::save($options);
-        }
-
         return $this->getConnection()->transaction(function () use ($options) {
-            PositionAuthority::lock($this->getConnection());
+            if (PositionAuthority::enabled()) {
+                PositionAuthority::lock($this->getConnection());
+            }
+            $unit = $this->unit()->getQuery()->where('workspace_id', $this->getAttribute('workspace_id') ?? app(WorkspaceConfiguration::class)->globalScopeValue)->lockForUpdate()->first();
+            if (! $unit instanceof Unit || $unit->getConnection() !== $this->getConnection()) {
+                throw new RuntimeException('Membership requires a persisted unit on the same connection.');
+            }
+            $creating = ! $this->exists;
+            $leadership = app(UnitLeadership::class);
+            if (! PositionAuthority::enabled()) {
+                if (! parent::save($options)) {
+                    return false;
+                }
+                $leadership->assertAppointments($unit);
+                if ($creating || $this->wasChanged(['status', 'starts_at', 'ends_at'])) {
+                    $leadership->membershipChanged($unit, $this, $creating ? 'created' : 'updated');
+                }
+
+                return true;
+            }
             if ($this->position_id !== null) {
                 app(PositionRepository::class)->query()->whereKey($this->position_id)->lockForUpdate()->firstOrFail();
             }
@@ -201,14 +217,15 @@ class Membership extends StructureModel
             if ($user->getConnection() !== $this->getConnection()) {
                 throw new RuntimeException('Position membership requires a shared connection.');
             }
-            $creating = ! $this->exists;
             if (! parent::save($options)) {
                 return false;
             }
+            $leadership->assertAppointments($unit);
             PositionAuthority::assertCompatible($this->getConnection(), $this->workspace_id, [$this->getAttribute($this->userKey())]);
             app(PermissionCacheInvalidator::class)->invalidateScope($this->workspace_id);
             if ($creating || $this->wasChanged(['status', 'starts_at', 'ends_at'])) {
                 $this->authorityChanged($creating ? 'created' : 'updated');
+                $leadership->membershipChanged($unit, $this, $creating ? 'created' : 'updated');
             }
 
             return true;
@@ -217,16 +234,25 @@ class Membership extends StructureModel
 
     public function delete()
     {
-        if (! PositionAuthority::enabled()) {
+        if (! $this->exists) {
             return parent::delete();
         }
 
         return $this->getConnection()->transaction(function () {
-            PositionAuthority::lock($this->getConnection());
+            if (PositionAuthority::enabled()) {
+                PositionAuthority::lock($this->getConnection());
+            }
+            $unit = $this->unit()->getQuery()->where('workspace_id', $this->workspace_id)->lockForUpdate()->first();
+            if (! $unit instanceof Unit || $unit->getConnection() !== $this->getConnection()) {
+                throw new RuntimeException('Membership requires a persisted unit on the same connection.');
+            }
             $deleted = parent::delete();
             if ($deleted) {
-                app(PermissionCacheInvalidator::class)->invalidateScope($this->workspace_id);
-                $this->authorityChanged('deleted');
+                if (PositionAuthority::enabled()) {
+                    app(PermissionCacheInvalidator::class)->invalidateScope($this->workspace_id);
+                    $this->authorityChanged('deleted');
+                }
+                app(UnitLeadership::class)->membershipChanged($unit, $this, 'deleted');
             }
 
             return $deleted;

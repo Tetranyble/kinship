@@ -22,7 +22,6 @@ class Group extends Model implements GroupContract
     use HasFactory;
 
     use IsGroup;
-
     use SoftDeletes;
     use Uuidable;
 

@@ -153,6 +153,7 @@ return [
         'unit_types' => 'unit_types',
         'positions' => 'positions',
         'memberships' => 'memberships',
+        'unit_leadership' => 'unit_leadership',
         'role_assignments' => 'role_assignments',
         'position_role' => 'position_role',
         'permission_restrictions' => 'permission_restrictions',

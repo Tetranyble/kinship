@@ -33,7 +33,6 @@ class Role extends Model
     use HasFactory;
 
     use SoftDeletes;
-
     use Uuidable;
 
     protected static function newFactory(): RoleFactory

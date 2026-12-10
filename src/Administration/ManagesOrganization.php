@@ -2,9 +2,11 @@
 
 namespace Tetranyble\Kinship\Administration;
 
+use DateTimeInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Tetranyble\Kinship\Audit\AuditLog;
+use Tetranyble\Kinship\Leadership\UnitLeadership;
 use Tetranyble\Kinship\Models\Activity;
 use Tetranyble\Kinship\Models\Membership;
 use Tetranyble\Kinship\Models\Position;
@@ -19,6 +21,7 @@ use Tetranyble\Kinship\Repositories\Eloquents\UnitRepository;
 use Tetranyble\Kinship\Repositories\Eloquents\UnitTypeRepository;
 use Tetranyble\Kinship\Support\AuthorizationContext;
 use Tetranyble\Kinship\Support\PublicUuid;
+use Tetranyble\Kinship\Support\UtcTimestamp;
 
 /** Fixed, actor-authorized operations sharing ManagementService's transaction boundary. */
 trait ManagesOrganization
@@ -124,6 +127,83 @@ trait ManagesOrganization
     public function deletePosition(Model $actor, Position $position): void
     {
         $this->changeStructure($actor, 'positions', $position, 'delete');
+    }
+
+    public function setHeadPosition(Model $actor, Unit $unit, ?Position $position): void
+    {
+        $this->run($actor, 'units.set_head_position', function (Model $live, AuthorizationContext $context, string $workspace) use ($unit, $position): void {
+            $target = $this->liveStructure('units', $unit, $workspace, $live);
+            $position = $position === null ? null : $this->liveStructure('positions', $position, $workspace, $live);
+            if (! $target instanceof Unit || ($position !== null && ! $position instanceof Position)) {
+                $this->deny('Unexpected leadership model.');
+            }
+            $service = app(UnitLeadership::class);
+            $previous = $service->headPosition($target);
+            $targets = [$target];
+            // Validate every affected current/future occupant, not merely today's head.
+            foreach (array_filter([$previous, $position]) as $candidate) {
+                if ((string) $candidate->unit_id !== (string) $target->getKey()) {
+                    $this->deny('Head position must belong to this unit.');
+                }
+                $targets[] = $candidate;
+                $memberships = $candidate->memberships()->where('workspace_id', $workspace)->where('status', 'active')
+                    ->where(function ($query): void {
+                        $query->whereNull('ends_at')->orWhere('ends_at', '>', UtcTimestamp::storage(now()));
+                    })->useWritePdo()->get();
+                foreach ($memberships as $membership) {
+                    if (! $membership instanceof Membership) {
+                        continue;
+                    }
+                    $user = $service->user($membership);
+                    if ($user === null) {
+                        $this->deny('Unknown leadership occupant.');
+                    }
+                    $targets[] = $this->targetUser($live, $user, $workspace);
+                    $targets[] = $membership;
+                }
+            }
+            $this->policy($live, 'units.set_head_position', $targets, ['head_position_id' => $position?->getKey()]);
+            $service->setHeadPosition($target, $position, $live);
+        });
+    }
+
+    public function appointActingHead(Model $actor, Unit $unit, Model $subject, DateTimeInterface $startsAt, DateTimeInterface $expiresAt): void
+    {
+        $this->run($actor, 'units.appoint_acting_head', function (Model $live, AuthorizationContext $context, string $workspace) use ($unit, $subject, $startsAt, $expiresAt): void {
+            $target = $this->liveStructure('units', $unit, $workspace, $live);
+            if (! $target instanceof Unit) {
+                $this->deny('Unexpected leadership unit.');
+            }
+            $user = $this->targetUser($live, $subject, $workspace);
+            $this->policy($live, 'units.appoint_acting_head', [$target, $user], ['starts_at' => UtcTimestamp::storage($startsAt), 'expires_at' => UtcTimestamp::storage($expiresAt)]);
+            app(UnitLeadership::class)->appointActingHead($target, $user, $startsAt, $expiresAt, $live);
+        });
+    }
+
+    public function clearActingHead(Model $actor, Unit $unit): void
+    {
+        $this->run($actor, 'units.clear_acting_head', function (Model $live, AuthorizationContext $context, string $workspace) use ($unit): void {
+            $target = $this->liveStructure('units', $unit, $workspace, $live);
+            if (! $target instanceof Unit) {
+                $this->deny('Unexpected leadership unit.');
+            }
+            $service = app(UnitLeadership::class);
+            $id = $service->state($target)?->acting_membership_id;
+            $targets = [$target];
+            if ($id !== null) {
+                $membership = $target->memberships()->where('workspace_id', $workspace)->whereKey($id)->useWritePdo()->first();
+                if (! $membership instanceof Membership) {
+                    $this->deny('Invalid acting membership.');
+                }
+                $targets[] = $membership;
+                $user = $service->user($membership);
+                if ($user !== null) {
+                    $targets[] = $this->targetUser($live, $user, $workspace);
+                }
+            }
+            $this->policy($live, 'units.clear_acting_head', $targets);
+            $service->clearActingHead($target, $live);
+        });
     }
 
     private function structureRepository(string $resource): UnitTypeRepository|UnitRepository|PositionRepository|MembershipRepository
@@ -238,7 +318,7 @@ trait ManagesOrganization
                 $links = match ($resource) {
                     'unit_types' => [['units', 'unit_type_id']],
                     'units' => [['units', 'parent_id'], ['positions', 'unit_id'], ['memberships', 'unit_id'], ['role_assignments', 'unit_id'], ['delegations', 'unit_id'], ['permission_restrictions', 'unit_id']],
-                    'positions' => [['memberships', 'position_id'], ['position_role', 'position_id']],
+                    'positions' => [['memberships', 'position_id'], ['position_role', 'position_id'], ['unit_leadership', 'head_position_id']],
                     default => $this->deny('Unknown organization resource.'),
                 };
                 $this->assertNoLinks($target, $links);
@@ -324,7 +404,7 @@ trait ManagesOrganization
             $before = $target->getAttributes();
             $repo = $this->structureRepository('memberships');
             if ($verb === 'delete') {
-                $this->assertNoLinks($target, [['memberships', 'reports_to_id']]);
+                $this->assertNoLinks($target, [['memberships', 'reports_to_id'], ['unit_leadership', 'acting_membership_id']]);
                 if (! $repo->delete($target)) {
                     $this->deny('Membership deletion rejected.');
                 }

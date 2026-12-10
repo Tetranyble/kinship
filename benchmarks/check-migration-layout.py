@@ -27,6 +27,7 @@ expected = {
         "delegations",
         "position_role",
         "permission_restrictions",
+        "unit_leadership",
     },
     "audit-migrations": {"activities"},
     "outbox-migrations": {"activity_outbox"},
@@ -70,11 +71,13 @@ for folder, names in expected.items():
         found[name] = (path.name, source)
         print("PASS:", name, "one create, one drop, expected ULID")
     assert actual == names, (folder, actual, names)
-assert len(found) == 21
+assert len(found) == 22
 for child, parent in [
     ("units", "unit_types"),
     ("positions", "units"),
     ("memberships", "positions"),
+    ("unit_leadership", "memberships"),
+    ("unit_leadership", "positions"),
     ("role_assignments", "units"),
     ("role_inheritance", "roles"),
     ("delegations", "units"),

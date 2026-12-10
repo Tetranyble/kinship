@@ -5,6 +5,18 @@ All notable changes to Kinship will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [3.1.0-beta.1] - 2026-12-10
+
+- Explicit unit head position designation and live membership-based substantive head resolution.
+- Time-bounded acting head resolution, managed leadership operations and audit activities.
+- Transactional unit locking and overlap validation for substantive head membership changes.
+- Additive `unit_leadership` creation migration; no changes to existing table definitions or permission compiler.
+- Standalone interval/schema regressions and development-checkout integration tests.
+
+This prerelease requires fresh runtime qualification of the leadership paths before a stable release. It is an additive upgrade from the supplied 3.0.0 schema, not a data-preserving upgrade path for older migration histories.
+
 ## [3.0.0] - 2026-12-07
 
 Stable release qualified with MySQL and isolated Redis. PostgreSQL, MariaDB,

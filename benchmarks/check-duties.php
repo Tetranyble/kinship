@@ -70,7 +70,7 @@ foreach ([501, 502, 504, 506, 507, 508, '506'] as $id) {
     check('participant denied '.(string) $id, ! $multi->distinct($b, $id, $history));
 }
 foreach ([[], null, [null], [true], [1.2], [''], ['  '], [' 503'], [[]], ['user' => 502]] as $i => $invalid) {
-    check('invalid actor list denied '.$i, ! $multi->distinct($b,503,array_replace($history,['reviewed' => $invalid])));
+    check('invalid actor list denied '.$i, ! $multi->distinct($b, 503, array_replace($history, ['reviewed' => $invalid])));
 }
-check('duplicate actor identities harmless', $multi->distinct($b,503,array_replace($history,['reviewed' => [502, '502', 502]])));
+check('duplicate actor identities harmless', $multi->distinct($b, 503, array_replace($history, ['reviewed' => [502, '502', 502]])));
 echo "35 duty and configuration assertions passed\n";
