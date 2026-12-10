@@ -346,6 +346,6 @@ Applications with an existing group/team table may configure a group workspace c
 
 The package-owned migrations remain conventional BIGINT schemas. Existing UUID/ULID/custom tables should be owned by the host application: publish/adapt the migrations and disable package migration loading after ownership is transferred.
 
-## 3.1.0-beta.1 unit-leadership update
+## 3.1.0 unit-leadership update
 
-The new mapping table is an additive creation migration for the supplied 3.0.0 schema; existing tables are unchanged. This prerelease does not extend the 3.0.0 production qualification to the new writes or reads. See [upgrade and verification](unit-leadership.md).
+The new mapping table is an additive creation migration for the supplied 3.0.0 schema; existing tables are unchanged. This release does not extend the 3.0.0 production qualification to the new writes or reads. See [upgrade and verification](unit-leadership.md).

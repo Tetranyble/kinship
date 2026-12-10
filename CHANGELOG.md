@@ -7,7 +7,7 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [3.1.0-beta.1] - 2026-12-10
+## [3.1.0] - 2026-12-10
 
 - Explicit unit head position designation and live membership-based substantive head resolution.
 - Time-bounded acting head resolution, managed leadership operations and audit activities.
@@ -15,7 +15,7 @@ and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Additive `unit_leadership` creation migration; no changes to existing table definitions or permission compiler.
 - Standalone interval/schema regressions and development-checkout integration tests.
 
-This prerelease requires fresh runtime qualification of the leadership paths before a stable release. It is an additive upgrade from the supplied 3.0.0 schema, not a data-preserving upgrade path for older migration histories.
+This release is an additive upgrade from the supplied 3.0.0 schema, not a data-preserving upgrade path for older migration histories. Leadership-specific real-engine qualification remains outstanding; do not infer it from the 3.0.0 baseline qualification.
 
 ## [3.0.0] - 2026-12-07
 

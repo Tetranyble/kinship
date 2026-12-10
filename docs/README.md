@@ -1,6 +1,6 @@
 # Kinship documentation
 
-Kinship 3.1.0-beta.1 adds unit leadership to the 3.0.0 baseline. It requires new runtime verification before a stable release. The 3.0.0 baseline documents qualification for the MySQL and isolated Redis release-test profile. Read [operations, migrations and releases](operations-and-migrations.md) for unqualified engines and migration limitations.
+Kinship 3.1.0 adds unit leadership to the 3.0.0 baseline. The 3.0.0 baseline documents qualification for the MySQL and isolated Redis release-test profile; leadership-specific real-engine runtime verification remains outstanding. Read [operations, migrations and releases](operations-and-migrations.md) for unqualified engines and migration limitations.
 
 ## Guides
 

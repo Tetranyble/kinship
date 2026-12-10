@@ -2,7 +2,7 @@
 
 Workspace-aware roles, permissions and organizational access for Laravel. Kinship owns authorization models and APIs; the host application owns authentication, users, workspaces and domain-specific resource policies.
 
-**Release status: 3.1.0-beta.1.** This prerelease adds unit leadership to the 3.0.0 baseline and requires fresh runtime qualification before stable use. The supplied 3.0.0 baseline documents MySQL and isolated Redis qualification; PostgreSQL, MariaDB, production-scale concurrency/load testing, and independent security review are not claimed. The schema is a fresh-install baseline, not an automatic upgrade for existing installations. Review the [migration and operations guide](docs/operations-and-migrations.md) before deployment. Do not run `migrate:fresh` against data you need.
+**Release status: stable 3.1.0.** This release adds unit leadership to the 3.0.0 baseline. The supplied 3.0.0 baseline documents MySQL and isolated Redis qualification; the new leadership paths still require their own real-engine runtime qualification. PostgreSQL, MariaDB, production-scale concurrency/load testing, and independent security review are not claimed. The schema is a fresh-install baseline, not an automatic upgrade for existing installations. Review the [migration and operations guide](docs/operations-and-migrations.md) before deployment. Do not run `migrate:fresh` against data you need.
 
 ## Features
 
